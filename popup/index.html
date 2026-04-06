@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ChatFlow</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0F1117;--bg2:#1A1D27;--bg3:#22263A;--bg4:#2C3150;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#E8EAF6;--text2:#8B90A8;--text3:#4A4F6A;
+  --accent:#6C6FFF;--accent2:#5558E3;
+  --green:#22D3A0;--yellow:#F5C542;--red:#FF6B6B;
+  --r:8px;--rl:14px;
+}
+html,body{width:380px;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;line-height:1.5;overflow-x:hidden}
+
+/* ── No-tab screen ── */
+#no-tab-screen{
+  display:none;padding:32px 20px;text-align:center;
+}
+.nt-logo{
+  width:48px;height:48px;border-radius:14px;margin:0 auto 16px;
+  background:linear-gradient(135deg,#6C6FFF,#A855F7);
+  display:flex;align-items:center;justify-content:center;font-size:22px;
+  box-shadow:0 0 24px rgba(108,111,255,0.35);
+}
+.nt-title{font-size:16px;font-weight:800;color:#fff;margin-bottom:6px}
+.nt-sub{font-size:12px;color:var(--text2);margin-bottom:20px;line-height:1.6}
+.nt-links{display:flex;flex-direction:column;gap:8px}
+.open-link{
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg2);border:0.5px solid var(--border2);
+  border-radius:var(--r);padding:10px 14px;
+  color:var(--text);text-decoration:none;font-size:13px;font-weight:500;
+  transition:background 0.15s,border-color 0.15s;
+}
+.open-link:hover{background:var(--bg3);border-color:var(--accent)}
+.open-link-icon{font-size:18px;flex-shrink:0}
+.open-link-info{text-align:left}
+.open-link-name{font-weight:600;font-size:13px}
+.open-link-url{font-size:10px;color:var(--text2)}
+.nt-compat{margin-top:16px;font-size:10px;color:var(--text3)}
+
+/* ── Main content ── */
+#main-content{display:none}
+
+/* ── Hero ── */
+.hero{padding:14px 14px 12px;background:linear-gradient(135deg,#1A1D27 0%,#1e2238 100%);border-bottom:0.5px solid var(--border);position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:radial-gradient(circle,rgba(108,111,255,0.14) 0%,transparent 70%);pointer-events:none}
+.hero-top{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.logo{width:30px;height:30px;border-radius:9px;flex-shrink:0;background:linear-gradient(135deg,#6C6FFF,#A855F7);display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 0 14px rgba(108,111,255,0.35)}
+.brand{font-weight:800;font-size:14px;color:#fff;letter-spacing:-0.3px}
+.vbadge{font-size:9px;font-weight:700;letter-spacing:0.05em;background:rgba(108,111,255,0.2);color:#8B8FFF;border:0.5px solid rgba(108,111,255,0.3);padding:2px 6px;border-radius:4px;margin-left:2px}
+.hero-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.platform-chip{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;border:0.5px solid;display:none}
+.conn-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2.5s infinite;flex-shrink:0}
+.conn-dot.off{background:var(--text3);animation:none}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.35}}
+
+/* ── Tier banner ── */
+.tier-banner{border-radius:var(--r);padding:11px 13px;margin-top:2px}
+.tier-banner.trial{background:linear-gradient(135deg,rgba(34,211,160,0.11),rgba(108,111,255,0.07));border:0.5px solid rgba(34,211,160,0.22)}
+.tier-banner.pro{background:linear-gradient(135deg,rgba(108,111,255,0.14),rgba(168,85,247,0.09));border:0.5px solid rgba(108,111,255,0.28)}
+.tier-banner.free{background:linear-gradient(135deg,rgba(245,197,66,0.09),rgba(255,107,107,0.05));border:0.5px solid rgba(245,197,66,0.18)}
+.brow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bicon{font-size:15px}
+.blabel{font-size:12px;font-weight:700;color:#fff;flex:1}
+.bbadge{font-size:9px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+.badge-trial{background:rgba(34,211,160,0.2);color:#22D3A0}
+.badge-pro{background:rgba(108,111,255,0.25);color:#8B8FFF}
+.badge-free{background:rgba(245,197,66,0.2);color:#F5C542}
+.prog-wrap{margin-bottom:7px}
+.prog-track{height:5px;background:rgba(255,255,255,0.07);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1)}
+.prog-fill.trial{background:linear-gradient(90deg,#22D3A0,#6C6FFF)}
+.prog-labels{display:flex;justify-content:space-between;margin-top:3px}
+.prog-l,.prog-r{font-size:10px;color:var(--text2)}
+.usage-dots{display:flex;gap:3px;margin-bottom:6px;flex-wrap:wrap}
+.usage-dot{width:13px;height:13px;border-radius:3px;background:rgba(255,255,255,0.06);border:0.5px solid var(--border2)}
+.usage-dot.used{background:var(--accent);border-color:rgba(108,111,255,0.5)}
+.bsub{font-size:11px;color:var(--text2);line-height:1.45}
+.bsub b{color:var(--text)}
+
+/* ── Upgrade CTA ── */
+.upgrade-cta{margin-top:9px;background:linear-gradient(135deg,#6C6FFF 0%,#A855F7 100%);border:none;border-radius:var(--r);width:100%;padding:9px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;text-align:center;box-shadow:0 4px 18px rgba(108,111,255,0.32);position:relative;overflow:hidden;transition:opacity 0.15s,transform 0.12s}
+.upgrade-cta::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.08),transparent);transform:translateX(-100%);animation:shimmer 2.5s infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.upgrade-cta:hover{opacity:0.9;transform:translateY(-1px)}
+.upgrade-cta:active{transform:scale(0.98)}
+.cta-price{font-size:11px;font-weight:400;opacity:0.82;margin-top:1px}
+.cta-already{text-align:center;margin-top:6px;font-size:11px;color:var(--text2);cursor:pointer}
+.cta-already span{color:var(--accent);text-decoration:underline}
+
+/* ── Tabs ── */
+.tabs{display:flex;border-bottom:0.5px solid var(--border);padding:0 10px;background:var(--bg)}
+.tab{flex:1;padding:9px 4px 8px;background:none;border:none;border-bottom:2px solid transparent;color:var(--text2);font-size:12px;font-weight:500;cursor:pointer;transition:color 0.15s,border-color 0.15s;text-align:center}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ── Panels ── */
+.panel{display:none}.panel.active{display:block}
+#panel-prompts{display:none;flex-direction:column;height:390px}
+#panel-prompts.active{display:flex}
+
+/* ── Stats ── */
+#panel-stats{padding:12px}
+.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sc{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.sc-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:3px}
+.sc-val{font-size:20px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.sc-sub{font-size:10px;color:var(--text2);margin-top:1px}
+.ibox{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:8px}
+.irow{display:flex;justify-content:space-between;padding:3px 0}
+.ik{font-size:12px;color:var(--text2)}.iv{font-size:12px;color:var(--text);font-weight:600}
+.bar-bg{height:4px;background:rgba(255,255,255,0.07);border-radius:2px;margin:7px 0 5px;overflow:hidden}
+.bar-fill{height:100%;background:var(--green);border-radius:2px;transition:width 0.4s,background 0.3s}
+.bar-fill.warn{background:var(--yellow)}.bar-fill.danger{background:var(--red)}
+.sec-lbl{font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin:10px 0 6px}
+.pro-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0}
+.pro-badge{font-size:9px;font-weight:800;letter-spacing:0.06em;background:rgba(245,197,66,0.15);color:#F5C542;border:0.5px solid rgba(245,197,66,0.3);padding:2px 5px;border-radius:4px}
+
+/* ── Prompts ── */
+.ptoolbar{display:flex;gap:6px;padding:10px 12px;border-bottom:0.5px solid var(--border)}
+.swrap{flex:1;position:relative}
+.sicon{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:11px}
+.sinput{width:100%;height:30px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r);padding:0 10px 0 27px;color:var(--text);font-size:12px;outline:none}
+.sinput:focus{border-color:var(--accent)}.sinput::placeholder{color:var(--text3)}
+.btn-add{height:30px;padding:0 12px;background:var(--accent);border:none;border-radius:var(--r);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.btn-add:hover{background:var(--accent2)}
+.tag-filter{display:flex;gap:5px;padding:7px 12px;border-bottom:0.5px solid var(--border);flex-wrap:wrap}
+.tag-pill{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer}
+.tag-pill.active,.tag-pill:hover{background:var(--bg3);color:var(--text)}
+.tag-pill[data-tag="dev"].active{background:rgba(124,58,237,.2);color:#A78BFA;border-color:rgba(124,58,237,.4)}
+.tag-pill[data-tag="writing"].active{background:rgba(8,145,178,.2);color:#67E8F9;border-color:rgba(8,145,178,.4)}
+.tag-pill[data-tag="learning"].active{background:rgba(5,150,105,.2);color:#6EE7B7;border-color:rgba(5,150,105,.4)}
+.plist{flex:1;overflow-y:auto;padding:4px 0}
+.plist::-webkit-scrollbar{width:3px}
+.plist::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+.pi{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;cursor:pointer;border-bottom:0.5px solid var(--border)}
+.pi:hover{background:var(--bg2)}.pi:last-child{border-bottom:none}
+.pi-info{flex:1;min-width:0}
+.pi-title{font-size:13px;font-weight:500;color:var(--text)}
+.pi-slash{display:inline-block;font-size:10px;font-weight:700;background:var(--bg3);color:var(--accent);padding:1px 5px;border-radius:4px;margin-left:5px}
+.pi-preview{font-size:11px;color:var(--text2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pi-tag{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;flex-shrink:0;background:var(--bg3);color:var(--text2)}
+.pi-tag[data-tag="dev"]{background:rgba(124,58,237,.15);color:#A78BFA}
+.pi-tag[data-tag="writing"]{background:rgba(8,145,178,.15);color:#67E8F9}
+.pi-tag[data-tag="learning"]{background:rgba(5,150,105,.15);color:#6EE7B7}
+.pi-acts{display:flex;gap:3px;flex-shrink:0}
+.bico{width:26px;height:26px;background:transparent;border:0.5px solid transparent;border-radius:6px;color:var(--text3);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.bico:hover{background:var(--bg3);color:var(--text);border-color:var(--border2)}
+.prompt-limit-bar{padding:7px 12px;background:rgba(245,197,66,0.07);border-bottom:0.5px solid rgba(245,197,66,0.15);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.plb-text{font-size:11px;color:#F5C542}
+.plb-upgrade{font-size:10px;font-weight:700;color:var(--accent);background:rgba(108,111,255,0.15);border:0.5px solid rgba(108,111,255,0.3);padding:2px 8px;border-radius:4px;cursor:pointer;white-space:nowrap}
+
+/* ── Export ── */
+#panel-export{padding:12px}
+.sbox{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:10px 12px;margin-bottom:10px}
+.sbt{font-size:10px;text-transform:uppercase;letter-spacing:0.07em;color:var(--text3);margin-bottom:7px}
+.srow{display:flex;justify-content:space-between;padding:3px 0}
+.sk{color:var(--text2);font-size:12px}.sv{color:var(--text);font-size:12px;font-weight:600}
+.eoption{display:flex;align-items:center;gap:12px;background:var(--bg2);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:8px;position:relative;overflow:hidden}
+.eoption.clickable{cursor:pointer;transition:all 0.15s}
+.eoption.clickable:hover{border-color:var(--border2);background:var(--bg3)}
+.eoption.locked{opacity:0.5;cursor:default}
+.eoption:last-of-type{margin-bottom:0}
+.eicon{width:38px;height:38px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.eicon.docx{background:rgba(37,99,235,0.15)}.eicon.txt{background:rgba(71,85,105,0.2)}.eicon.md{background:rgba(124,58,237,0.15)}.eicon.csv{background:rgba(5,150,105,0.15)}.eicon.xlsx{background:rgba(16,185,129,0.15)}
+.einfo{flex:1}.etitle{font-size:13px;font-weight:600;color:var(--text)}.edesc{font-size:11px;color:var(--text2);margin-top:1px}
+.earrow{color:var(--text3);font-size:14px}
+.lock-badge{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:10px;font-weight:700;color:#F5C542;background:rgba(245,197,66,0.12);border:0.5px solid rgba(245,197,66,0.25);padding:2px 7px;border-radius:4px}
+.export-locked-msg{background:linear-gradient(135deg,rgba(245,197,66,0.07),rgba(255,107,107,0.04));border:0.5px solid rgba(245,197,66,0.18);border-radius:var(--r);padding:10px 12px;margin-top:10px;text-align:center}
+.elm-title{font-size:12px;font-weight:700;color:#F5C542;margin-bottom:3px}
+.elm-desc{font-size:11px;color:var(--text2)}
+.elm-btn{margin-top:8px;width:100%;padding:8px;background:linear-gradient(135deg,#6C6FFF,#A855F7);border:none;border-radius:var(--r);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.eprogress{display:none;text-align:center;padding:20px 0}
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--bg4);border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite;margin-bottom:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── License panel ── */
+.lic-panel{position:fixed;inset:0;background:rgba(0,0,0,0.75);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;padding:20px}
+.lic-panel.hidden{display:none}
+.lic-box{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--rl);width:100%;padding:20px}
+.lb-title{font-size:15px;font-weight:800;color:#fff;margin-bottom:4px}
+.lb-sub{font-size:12px;color:var(--text2);margin-bottom:16px;line-height:1.5}
+.lb-input{width:100%;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r);padding:10px 12px;color:var(--text);font-size:13px;outline:none;letter-spacing:0.05em;margin-bottom:8px;font-family:monospace}
+.lb-input:focus{border-color:var(--accent)}
+.lb-input::placeholder{color:var(--text3);letter-spacing:0;font-family:inherit}
+.lb-activate{width:100%;padding:10px;background:linear-gradient(135deg,#6C6FFF,#A855F7);border:none;border-radius:var(--r);color:#fff;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px;transition:background 0.2s}
+.lb-activate:disabled{opacity:0.5;cursor:not-allowed}
+.lb-error{font-size:11px;color:var(--red);text-align:center;min-height:14px;margin-bottom:6px}
+.lb-cancel{width:100%;padding:7px;background:transparent;border:0.5px solid var(--border2);border-radius:var(--r);color:var(--text2);font-size:12px;cursor:pointer}
+.lb-cancel:hover{background:var(--bg3);color:var(--text)}
+.lb-get{text-align:center;margin-top:10px;font-size:11px;color:var(--text2)}
+.lb-get a{color:var(--accent)}
+
+/* ── Modal ── */
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px}
+.moverlay.hidden{display:none}
+.modal{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--rl);width:100%;max-width:348px;padding:16px}
+.modal-title{font-size:14px;font-weight:700;margin-bottom:14px}
+.fg{margin-bottom:10px}
+.frow{display:flex;gap:8px}.frow .fg{flex:1}
+label{display:block;font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:500}
+input[type="text"],select,textarea{width:100%;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r);padding:7px 10px;color:var(--text);font-size:12px;outline:none;font-family:inherit}
+input[type="text"]:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:90px;line-height:1.5}
+select option{background:var(--bg3)}
+.var-hint{font-size:10px;color:#A78BFA;margin-top:4px;min-height:14px}
+.mactions{display:flex;gap:6px;margin-top:14px}
+.btn-primary{flex:1;padding:8px;background:var(--accent);border:none;border-radius:var(--r);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.btn-primary:hover{background:var(--accent2)}
+.btn-secondary{padding:8px 14px;background:transparent;border:0.5px solid var(--border2);border-radius:var(--r);color:var(--text2);font-size:13px;cursor:pointer}
+.btn-secondary:hover{background:var(--bg3);color:var(--text)}
+
+/* ── Footer ── */
+.footer{padding:7px 14px;border-top:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.footer-left{font-size:10px;color:var(--text3)}
+.fbtn{font-size:10px;color:var(--accent);background:none;border:none;padding:0;cursor:pointer}
+.fbtn:hover{text-decoration:underline}
+
+/* ── Empty ── */
+.empty{text-align:center;padding:26px 20px}
+.empty-icon{font-size:24px;margin-bottom:8px}
+.empty-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.empty-desc{font-size:12px;color:var(--text2)}
+
+/* ── Search panel ── */
+#panel-search{padding:12px}
+.search-wrap{position:relative;margin-bottom:10px}
+.search-input{width:100%;height:34px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r);padding:0 10px 0 30px;color:var(--text);font-size:13px;outline:none}
+.search-input:focus{border-color:var(--accent)}
+.search-input::placeholder{color:var(--text3)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:12px}
+.search-results{max-height:320px;overflow-y:auto}
+.search-results::-webkit-scrollbar{width:3px}
+.search-results::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+.sr-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;cursor:pointer;border-bottom:0.5px solid var(--border);transition:background 0.1s}
+.sr-item:hover{background:var(--bg2)}
+.sr-item:last-child{border-bottom:none}
+.sr-role{font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;flex-shrink:0;margin-top:2px}
+.sr-role.user{background:rgba(37,99,235,0.2);color:#60A5FA}
+.sr-role.assistant{background:rgba(5,122,85,0.2);color:#34D399}
+.sr-snippet{font-size:11px;color:var(--text2);line-height:1.5;word-break:break-word}
+.sr-snippet mark{background:rgba(108,111,255,0.35);color:#fff;padding:0 1px;border-radius:2px}
+
+/* ── Pins panel ── */
+#panel-pins{padding:12px}
+.pin-list{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow-y:auto}
+.pin-list::-webkit-scrollbar{width:3px}
+.pin-list::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+.pin-item{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);padding:10px 12px;position:relative}
+.pin-text{font-size:12px;color:var(--text);line-height:1.5;max-height:80px;overflow:hidden;word-break:break-word}
+.pin-meta{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.pin-date{font-size:10px;color:var(--text3)}
+.pin-actions{display:flex;gap:4px}
+.pin-btn{background:transparent;border:0.5px solid var(--border2);border-radius:4px;color:var(--text3);cursor:pointer;font-size:11px;padding:2px 6px;transition:all 0.15s}
+.pin-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--accent)}
+.pin-btn.del:hover{color:var(--red);border-color:var(--red)}
+.pin-add-wrap{display:flex;gap:6px;margin-bottom:10px}
+.pin-add-input{flex:1;height:30px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--r);padding:0 10px;color:var(--text);font-size:12px;outline:none}
+.pin-add-input:focus{border-color:var(--accent)}
+.pin-add-input::placeholder{color:var(--text3)}
+.pin-add-btn{height:30px;padding:0 12px;background:var(--accent);border:none;border-radius:var(--r);color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+.pin-add-btn:hover{background:var(--accent2)}
+
+/* ── Compact toggle ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--r);margin-bottom:8px}
+.toggle-label{font-size:12px;color:var(--text)}
+.toggle-desc{font-size:10px;color:var(--text3);margin-top:1px}
+.toggle-switch{position:relative;width:36px;height:20px;cursor:pointer;flex-shrink:0}
+.toggle-switch input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:var(--bg4);border-radius:10px;transition:background 0.2s}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:2px;bottom:2px;background:#fff;border-radius:50%;transition:transform 0.2s}
+.toggle-switch input:checked + .toggle-slider{background:var(--accent)}
+.toggle-switch input:checked + .toggle-slider::before{transform:translateX(16px)}
+
+/* ── Privacy banner ── */
+.privacy-banner{display:flex;align-items:center;gap:8px;padding:8px 14px;background:linear-gradient(135deg,rgba(34,211,160,0.07),rgba(108,111,255,0.04));border-top:0.5px solid rgba(34,211,160,0.15)}
+.privacy-icon{font-size:14px;flex-shrink:0}
+.privacy-text{font-size:10px;color:rgba(34,211,160,0.85);line-height:1.4;font-weight:500}
+</style>
+</head>
+<body>
+
+<!-- ══ NO-TAB SCREEN — shown when current tab is not an AI chat ══ -->
+<div id="no-tab-screen" style="display:none">
+  <div class="nt-logo">⚡</div>
+  <div class="nt-title">ChatFlow is ready</div>
+  <div class="nt-sub">
+    Open one of the AI chats below.<br>
+    One extension works for all of them.
+  </div>
+  <div class="nt-links">
+    <a class="open-link" href="https://chatgpt.com" target="_blank">
+      <span class="open-link-icon">🟢</span>
+      <div class="open-link-info">
+        <div class="open-link-name">ChatGPT</div>
+        <div class="open-link-url">chatgpt.com</div>
+      </div>
+    </a>
+    <a class="open-link" href="https://claude.ai" target="_blank">
+      <span class="open-link-icon">🟠</span>
+      <div class="open-link-info">
+        <div class="open-link-name">Claude</div>
+        <div class="open-link-url">claude.ai</div>
+      </div>
+    </a>
+    <a class="open-link" href="https://gemini.google.com" target="_blank">
+      <span class="open-link-icon">🔵</span>
+      <div class="open-link-info">
+        <div class="open-link-name">Gemini</div>
+        <div class="open-link-url">gemini.google.com</div>
+      </div>
+    </a>
+    <a class="open-link" href="https://grok.com" target="_blank">
+      <span class="open-link-icon">⚡</span>
+      <div class="open-link-info">
+        <div class="open-link-name">Grok</div>
+        <div class="open-link-url">grok.com</div>
+      </div>
+    </a>
+  </div>
+  <div class="nt-compat">Chrome · Edge · Opera · Firefox</div>
+</div>
+
+<!-- ══ MAIN CONTENT ══ -->
+<div id="main-content" style="display:none">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-top">
+      <div class="logo">⚡</div>
+      <div><span class="brand">ChatFlow</span><span class="vbadge">v2.0.0</span></div>
+      <div class="hero-right">
+        <span class="platform-chip" id="platform-chip"></span>
+        <div class="conn-dot off" id="conn-dot"></div>
+      </div>
+    </div>
+
+    <!-- Tier banner -->
+    <div class="tier-banner trial" id="tier-banner">
+
+      <!-- TRIAL -->
+      <div id="state-trial">
+        <div class="brow">
+          <span class="bicon">🚀</span>
+          <span class="blabel">Full access — Trial</span>
+          <span class="bbadge badge-trial">TRIAL</span>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-track"><div class="prog-fill trial" id="trial-bar" style="width:100%"></div></div>
+          <div class="prog-labels">
+            <span class="prog-l" id="trial-left">3 days left</span>
+            <span class="prog-r">Day 0 / 3</span>
+          </div>
+        </div>
+        <div class="bsub">All features unlocked. <b>Upgrade before trial ends.</b></div>
+        <button class="upgrade-cta" id="trial-upgrade-btn">
+          Upgrade to Pro — Lifetime
+          <div class="cta-price">Just $9.99 · One-time · No subscription</div>
+        </button>
+        <div class="cta-already" id="trial-license-link">Already have a licence key? <span>Activate →</span></div>
+      </div>
+
+      <!-- PRO -->
+      <div id="state-pro" style="display:none">
+        <div class="brow">
+          <span class="bicon">✦</span>
+          <span class="blabel">Pro — Lifetime</span>
+          <span class="bbadge badge-pro">PRO</span>
+        </div>
+        <div class="bsub">All features unlocked. Thank you for supporting ChatFlow! 🙏</div>
+      </div>
+
+      <!-- FREE -->
+      <div id="state-free" style="display:none">
+        <div class="brow">
+          <span class="bicon">⚡</span>
+          <span class="blabel">Free Plan</span>
+          <span class="bbadge badge-free">FREE</span>
+        </div>
+        <div class="usage-dots" id="usage-dots"></div>
+        <div class="bsub"><b id="free-remaining">10</b> boosted prompts left today. Export &amp; token counter locked.</div>
+        <button class="upgrade-cta" id="free-upgrade-btn">
+          Upgrade to Pro — Unlock Everything
+          <div class="cta-price">$9.99 · One-time · Lifetime access</div>
+        </button>
+        <div class="cta-already" id="free-license-link">Already have a licence key? <span>Activate →</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="stats">Stats</button>
+    <button class="tab" data-tab="prompts">Prompts</button>
+    <button class="tab" data-tab="search">Search</button>
+    <button class="tab" data-tab="pins">Pins</button>
+    <button class="tab" data-tab="export">Export</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="panel active" id="panel-stats">
+    <div id="no-chat" style="display:none;padding:14px;text-align:center;color:var(--text2);font-size:12px;"></div>
+    <div id="stats-content">
+      <div class="stat-cards">
+        <div class="sc">
+          <div class="sc-lbl">Messages</div>
+          <div class="sc-val" id="s-total">—</div>
+          <div class="sc-sub" id="s-sub">loading…</div>
+        </div>
+        <div class="sc">
+          <div class="sc-lbl">Stored</div>
+          <div class="sc-val" id="s-evicted">—</div>
+          <div class="sc-sub">IndexedDB</div>
+        </div>
+      </div>
+
+      <!-- Token counter: shown for Pro/Trial -->
+      <div class="ibox" id="token-counter-row">
+        <div class="irow">
+          <span class="ik">Context window</span>
+          <span class="iv"><span id="s-tokens">—</span> / 128k</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="s-bar" style="width:0%"></div></div>
+      </div>
+      <!-- Token counter: locked for Free -->
+      <div class="ibox" id="token-lock-row" style="display:none">
+        <div class="pro-row">
+          <span class="ik">Context window</span>
+          <span class="pro-badge">PRO</span>
+        </div>
+      </div>
+
+      <div class="sec-lbl">Performance</div>
+      <div class="ibox">
+        <div class="irow"><span class="ik">Rendered in DOM</span><span class="iv" id="s-rendered">—</span></div>
+        <div class="irow"><span class="ik">Collapsed (virtual)</span><span class="iv" id="s-collapsed">—</span></div>
+        <div class="irow"><span class="ik">Virtual scroll</span><span class="iv" id="s-vs">—</span></div>
+      </div>
+
+      <div class="sec-lbl">Display</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Compact Mode</div>
+          <div class="toggle-desc">Tighter layout, side-by-side feel</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="compact-toggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompts -->
+  <div class="panel" id="panel-prompts">
+    <div class="ptoolbar">
+      <div class="swrap"><span class="sicon">⌕</span><input type="text" class="sinput" id="prompt-search" placeholder="Search or /slash…"></div>
+      <button class="btn-add" id="btn-new-prompt">+ New</button>
+    </div>
+    <div id="prompt-limit-bar" style="display:none" class="prompt-limit-bar">
+      <span class="plb-text" id="plb-text">10 boosted prompts left today</span>
+      <button class="plb-upgrade" id="plb-upgrade-btn">Upgrade ↗</button>
+    </div>
+    <div class="tag-filter" id="tag-filter">
+      <button class="tag-pill active" data-tag="all">All</button>
+      <button class="tag-pill" data-tag="dev">dev</button>
+      <button class="tag-pill" data-tag="writing">writing</button>
+      <button class="tag-pill" data-tag="learning">learning</button>
+    </div>
+    <div class="plist" id="prompt-list">
+      <div class="empty"><div class="empty-icon">📋</div><div class="empty-title">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="panel" id="panel-search">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" class="search-input" id="chat-search-input" placeholder="Search in current chat…">
+    </div>
+    <div class="search-results" id="search-results">
+      <div class="empty"><div class="empty-icon">⌕</div><div class="empty-title">Search messages</div><div class="empty-desc">Type to find text in the current chat</div></div>
+    </div>
+  </div>
+
+  <!-- Pins -->
+  <div class="panel" id="panel-pins">
+    <div class="pin-add-wrap">
+      <input type="text" class="pin-add-input" id="pin-add-input" placeholder="Add a key fact…">
+      <button class="pin-add-btn" id="pin-add-btn">Pin</button>
+    </div>
+    <div class="pin-list" id="pin-list">
+      <div class="empty"><div class="empty-icon">📌</div><div class="empty-title">No pinned facts</div><div class="empty-desc">Pin key facts from chat or add your own notes</div></div>
+    </div>
+  </div>
+
+  <!-- Export -->
+  <div class="panel" id="panel-export">
+    <div class="sbox">
+      <div class="sbt">Current chat</div>
+      <div class="srow"><span class="sk">Total messages</span><span class="sv" id="e-total">—</span></div>
+      <div class="srow"><span class="sk">Stored in DB</span><span class="sv" id="e-evicted">—</span></div>
+      <div class="srow"><span class="sk">Platform</span><span class="sv" id="e-platform">—</span></div>
+    </div>
+    <div class="eoption clickable" id="btn-export-docx">
+      <div class="eicon docx">📄</div>
+      <div class="einfo"><div class="etitle">Word Document (.docx)</div><div class="edesc">Formatted · roles colored · code blocks</div></div>
+      <span class="earrow">↓</span>
+    </div>
+    <div class="eoption clickable" id="btn-export-txt">
+      <div class="eicon txt">📃</div>
+      <div class="einfo"><div class="etitle">Plain Text (.txt)</div><div class="edesc">Clean UTF-8 · works everywhere</div></div>
+      <span class="earrow">↓</span>
+    </div>
+    <div class="eoption clickable" id="btn-export-md">
+      <div class="eicon md">✦</div>
+      <div class="einfo"><div class="etitle">Markdown (.md)</div><div class="edesc">Obsidian, Notion, GitHub</div></div>
+      <span class="earrow">↓</span>
+    </div>
+    <div class="eoption clickable" id="btn-export-csv">
+      <div class="eicon csv">📊</div>
+      <div class="einfo"><div class="etitle">CSV (.csv)</div><div class="edesc">Spreadsheets · data analysis</div></div>
+      <span class="earrow">↓</span>
+    </div>
+    <div class="eoption clickable" id="btn-export-xlsx">
+      <div class="eicon xlsx">📗</div>
+      <div class="einfo"><div class="etitle">Excel (.xlsx)</div><div class="edesc">Excel · Google Sheets · LibreOffice</div></div>
+      <span class="earrow">↓</span>
+    </div>
+    <div class="export-locked-msg" id="export-locked-msg" style="display:none">
+      <div class="elm-title">🔒 Export is a Pro feature</div>
+      <div class="elm-desc">Upgrade to download chats as DOCX, TXT or Markdown.</div>
+      <button class="elm-btn" id="export-upgrade-btn">Upgrade — $7.99 Lifetime ↗</button>
+    </div>
+    <div class="eprogress" id="export-progress">
+      <div class="spinner"></div>
+      <div id="eprogress-label" style="font-size:12px;color:var(--text2)">Preparing…</div>
+    </div>
+  </div>
+
+</div><!-- end #main-content -->
+
+<!-- License activation overlay -->
+<div class="lic-panel hidden" id="license-panel">
+  <div class="lic-box">
+    <div class="lb-title">Activate Licence</div>
+    <div class="lb-sub">Enter your licence key to unlock all features permanently.</div>
+    <input type="text" class="lb-input" id="lb-key" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+    <div class="lb-error" id="lb-error"></div>
+    <button class="lb-activate" id="lb-activate">Activate →</button>
+    <button class="lb-cancel" id="lb-cancel">Cancel</button>
+    <div class="lb-get">No key yet? <a href="https://ezlife.lemonsqueezy.com/checkout/buy/2a6ad10a-c969-43c3-b8e5-f68667461b50" target="_blank">Get ChatFlow Pro — $9.99 →</a></div>
+  </div>
+</div>
+
+<!-- Prompt edit modal -->
+<div class="moverlay hidden" id="moverlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">New Prompt</div>
+    <div class="fg"><label>Title</label><input type="text" id="f-title" placeholder="Fix this code"></div>
+    <div class="frow">
+      <div class="fg"><label>Slash command</label><input type="text" id="f-slash" placeholder="/fix"></div>
+      <div class="fg"><label>Tag</label>
+        <select id="f-tag"><option value="dev">dev</option><option value="writing">writing</option><option value="learning">learning</option><option value="other">other</option></select>
+      </div>
+    </div>
+    <div class="fg">
+      <label>Prompt body</label>
+      <textarea id="f-body" placeholder="Use {{variable}} for dynamic values."></textarea>
+      <div class="var-hint" id="f-var-hint"></div>
+    </div>
+    <div class="mactions">
+      <button class="btn-secondary" id="modal-cancel">Cancel</button>
+      <button class="btn-primary" id="modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="privacy-banner">
+  <span class="privacy-icon">🔒</span>
+  <span class="privacy-text">100% local — ChatFlow does not collect, transmit, or store any of your data on external servers. Everything stays on your device.</span>
+</div>
+
+<div class="footer">
+  <span class="footer-left">ChatFlow · Chrome · Edge · Opera · Firefox</span>
+  <button class="fbtn" id="btn-debug">Debug</button>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
